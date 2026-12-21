@@ -121,6 +121,10 @@ label small{font-weight:500;color:var(--kabur)}
 .draf .aksi{margin-top:10px}
 .pautan{background:none;border:0;padding:10px 0;color:var(--ungu);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 .bahaya{color:var(--merah)!important;border-color:var(--merah)!important}
+.cara{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ungu);border-radius:8px;overflow:hidden}
+.cara button{min-height:48px;border:0;background:#fff;color:var(--ungu);font:inherit;font-weight:600;cursor:pointer}
+.cara button[aria-pressed=true]{background:var(--ungu);color:#fff}
+.cara button:focus-visible{outline:3px solid var(--emas,#f2b21b);outline-offset:-3px}
 .siap{padding:28px;max-width:560px}
 .siap p{margin:0 0 12px}
 .pra label{margin-bottom:6px}
@@ -287,7 +291,11 @@ function borang(){
   $("#pBina").textContent=b?"Perubahan menggantikan OPR lama serta-merta.":"Isi maklumat dan tambah gambar. OPR terus masuk ke repositori selepas dihantar.";
   $("#pNaik").textContent=b?"Fail sekarang: "+b.data.namaFail:"Untuk dokumen yang sudah siap dalam Canva, Word atau lain-lain. PDF, PNG atau JPG, maksimum 12 MB.";
   $("#fBina").replaceChildren(...asas("b_"),
-    ...(S.ai?[el("div",{class:"penuh"},el("label",{for:"b_nota"},"Nota ringkas ",el("small",{},"(untuk bantuan menulis)")),el("textarea",{id:"b_nota",name:"nota",maxlength:2000,placeholder:"Tulis secara santai apa yang berlaku. Jangan masukkan nama murid."}),el("div",{class:"aksi"},el("button",{class:"btn ke2",type:"button",id:"bAI",onclick:bantu},"Bantu tulis draf")),el("p",{class:"ralat",id:"rAI",role:"alert"}))]:[]),
+    el("div",{class:"penuh",role:"group","aria-labelledby":"lCara"},el("label",{id:"lCara"},"Cara menulis laporan"),el("div",{class:"cara"},
+      el("button",{type:"button",id:"cTulis","aria-pressed":"true",onclick:()=>cara(false)},"Tulis sendiri"),
+      el("button",{type:"button",id:"cGemini","aria-pressed":"false",onclick:()=>cara(true)},"Guna Gemini")),
+      el("div",{id:"kGemini",hidden:true},...(S.ai?[el("label",{for:"b_nota",style:"margin-top:12px"},"Nota ringkas"),el("textarea",{id:"b_nota",name:"nota",maxlength:2000,placeholder:"Tulis secara santai apa yang berlaku. Jangan masukkan nama murid."}),el("div",{class:"aksi"},el("button",{class:"btn",type:"button",id:"bAI",onclick:bantu},"Bantu tulis draf")),el("p",{class:"nota",style:"margin:6px 0 0"},"Gemini menulis draf di bawah setiap ruang. Anda pilih Terima atau Kosongkan.")]:[el("p",{class:"nota",style:"margin:10px 0 0"},"Gemini belum diaktifkan oleh pentadbir. Sila tulis sendiri buat masa ini.")])),
+      el("p",{class:"ralat",id:"rAI",role:"alert"})),
     medan("b_","objektif","Objektif",{w:true,panjang:true,maks:900,contoh:"Satu baris untuk setiap objektif"}),
     medan("b_","kekuatan","Kekuatan",{panjang:true,maks:900}),medan("b_","kelemahan","Kelemahan",{panjang:true,maks:700}),medan("b_","cadangan","Cadangan penambahbaikan",{panjang:true,maks:700}),
     el("div",{class:"penuh"},el("label",{for:"b_foto"},"Gambar ",el("small",{},"(1 hingga 6, sebaiknya 3)")),el("input",{type:"file",id:"b_foto",accept:"image/*",multiple:true,onchange:tambahFoto}),el("div",{class:"foto",id:"foto"})),
@@ -300,6 +308,7 @@ function borang(){
     try{const d=JSON.parse(ambil("opr_draf")||"{}");for(const k in d){const i=$("#fBina").elements[k];if(i&&typeof d[k]==="string"&&i.type!=="checkbox")i.value=d[k]}if(Array.isArray(d._unit))S.unit.b_.push(...d._unit.slice(0,5))}catch(e){}
     for(const p of["b_","n_"])for(const k of["oleh","jawatan","emel"]){const i=$("#"+p+k);i.value=i.value||ambil("opr_"+k)||""}}
   for(const p of["b_","n_"]){pilihUnit[p].lukis();$("#"+p+"tajuk").addEventListener("change",()=>pilihUnit[p].lukis())}
+  if(ambil("opr_cara")==="gemini")cara(true);
   paparFoto()}
 const data=f=>{const o={};for(const[k,v]of new FormData(f))if(typeof v==="string")o[k]=v.trim();o.akses=o.terhad?"Terhad":"Semua";delete o.terhad;o.unit=S.unit[f.id==="fBina"?"b_":"n_"];return o};
 let tiket=null;const tiketBaru=()=>Date.now()+"-"+Math.random().toString(36).slice(2);
@@ -307,6 +316,7 @@ function ubah(p){tiket=null;if(p!=="b_")return;if(!S.sunting){const d=data($("#f
 $("#fBina").addEventListener("input",()=>ubah("b_"));$("#fNaik").addEventListener("input",()=>ubah("n_"));
 
 /* ---------- Bantuan menulis: draf sahaja, guru yang memutuskan ---------- */
+function cara(g){$("#cGemini").setAttribute("aria-pressed",g);$("#cTulis").setAttribute("aria-pressed",!g);$("#kGemini").hidden=!g;if(!g)document.querySelectorAll(".draf").forEach(x=>x.remove());simpan("opr_cara",g?"gemini":"")}
 async function bantu(){
   const b=$("#bAI"),r=$("#rAI"),d=data($("#fBina"));r.textContent="";if((d.nota||"").length<15){r.textContent="Tulis nota ringkas dahulu, sekurang-kurangnya satu ayat.";return}
   b.disabled=true;b.textContent="Sedang menulis...";
