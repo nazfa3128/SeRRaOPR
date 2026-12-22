@@ -129,6 +129,11 @@ label small{font-weight:500;color:var(--kabur)}
 .pasir{display:inline-flex;animation:pasir 1.6s ease-in-out infinite}
 @keyframes pasir{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
 .saat{font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
+fieldset.j{display:contents;border:0;margin:0;padding:0;min-width:0}
+fieldset.j[disabled]{display:none}
+.strategi{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.strategi label{font-size:15px;min-height:44px}
+#kanvas2{margin-top:10px}
 .siap{padding:28px;max-width:560px}
 .siap p{margin:0 0 12px}
 .pra label{margin-bottom:6px}
@@ -163,7 +168,7 @@ label small{font-weight:500;color:var(--kabur)}
 <section id="v-bina" hidden>
   <h2 id="hBina">Bina OPR</h2><p class="nota" id="pBina"></p>
   <div class="dua"><form id="fBina" class="med"></form>
-  <div class="pra"><label for="kanvas">Pratonton</label><canvas id="kanvas" width="1240" height="1754" role="img" aria-label="Pratonton OPR"></canvas><p class="ralat" id="rMuat" role="status"></p></div></div>
+  <div class="pra"><label for="kanvas">Pratonton</label><canvas id="kanvas" width="1240" height="1754" role="img" aria-label="Pratonton OPR"></canvas><canvas id="kanvas2" width="1240" height="1754" role="img" aria-label="Pratonton muka surat 2" hidden></canvas><p class="ralat" id="rMuat" role="status"></p></div></div>
 </section>
 
 <section id="v-naik" hidden>
@@ -294,30 +299,108 @@ function borang(){
   $("#hBina").textContent=b?"Kemas kini OPR":"Bina OPR";$("#hNaik").textContent=b?"Kemas kini dokumen":"Muat naik";
   $("#pBina").textContent=b?"Perubahan menggantikan OPR lama serta-merta.":"Isi maklumat dan tambah gambar. OPR terus masuk ke repositori selepas dihantar.";
   $("#pNaik").textContent=b?"Fail sekarang: "+b.data.namaFail:"Untuk dokumen yang sudah siap dalam Canva, Word atau lain-lain. PDF, PNG atau JPG, maksimum 12 MB.";
-  $("#fBina").replaceChildren(...asas("b_"),
-    el("div",{class:"penuh",role:"group","aria-labelledby":"lCara"},el("label",{id:"lCara"},"Cara menulis laporan"),el("div",{class:"cara"},
+  $("#fBina").replaceChildren(pilihJenis(),...asas("b_"),
+    el("fieldset",{class:"j","data-j":"opr"},el("div",{class:"penuh",role:"group","aria-labelledby":"lCara"},el("label",{id:"lCara"},"Cara menulis laporan"),el("div",{class:"cara"},
       el("button",{type:"button",id:"cTulis","aria-pressed":"true",onclick:()=>cara(false)},"Tulis sendiri"),
       el("button",{type:"button",id:"cGemini","aria-pressed":"false",onclick:()=>cara(true)},"Guna Gemini")),
       el("div",{id:"kGemini",hidden:true},...(S.ai?[el("label",{for:"b_nota",style:"margin-top:12px"},"Nota ringkas"),el("textarea",{id:"b_nota",name:"nota",maxlength:2000,rows:4,placeholder:"Tulis secara santai:\n- apa yang dibuat\n- apa yang berjalan baik\n- apa masalah atau kekurangan\nJangan masukkan nama murid."}),el("div",{class:"aksi"},el("button",{class:"btn",type:"button",id:"bAI",onclick:bantu},"Bantu tulis draf")),el("p",{class:"nota",style:"margin:6px 0 0"},"Gemini menulis draf di bawah setiap ruang. Anda pilih Terima atau Kosongkan.")]:[el("p",{class:"nota",style:"margin:10px 0 0"},"Gemini belum diaktifkan oleh pentadbir. Sila tulis sendiri buat masa ini.")])),
       el("p",{class:"ralat",id:"rAI",role:"alert"})),
     medan("b_","objektif","Objektif",{w:true,panjang:true,maks:900,contoh:"Satu baris untuk setiap objektif"}),
-    medan("b_","kekuatan","Kekuatan",{panjang:true,maks:900}),medan("b_","kelemahan","Kelemahan",{panjang:true,maks:700}),medan("b_","cadangan","Cadangan penambahbaikan",{panjang:true,maks:700}),
+    medan("b_","kekuatan","Kekuatan",{panjang:true,maks:900}),medan("b_","kelemahan","Kelemahan",{panjang:true,maks:700}),medan("b_","cadangan","Cadangan penambahbaikan",{panjang:true,maks:700})),medanPLC(),
     el("div",{class:"penuh"},el("label",{for:"b_foto"},"Gambar ",el("small",{},"(1 hingga 6, sebaiknya 3)")),el("input",{type:"file",id:"b_foto",accept:"image/*",multiple:true,onchange:tambahFoto}),el("div",{class:"foto",id:"foto"})),
     ...akhir("b_"),butang("b_","bHantar","Hantar ke repositori"));
   $("#fNaik").replaceChildren(el("div",{class:"penuh"},el("label",{for:"n_fail"},b?"Ganti fail ":"Fail ",b?el("small",{},"(biarkan kosong jika fail tidak berubah)"):null),el("input",{type:"file",id:"n_fail",accept:"application/pdf,image/png,image/jpeg",required:!b})),
     el("div",{class:"penuh"},el("label",{for:"n_dok"},"Jenis dokumen"),el("select",{id:"n_dok",name:"dok"},el("option",{},"OPR"),el("option",{},"Laporan PLC"))),...asas("n_"),
     medan("n_","ringkasan","Ringkasan",{panjang:true,maks:900,contoh:"Membantu guru lain mencari dokumen ini"}),...akhir("n_"),butang("n_","bNaik","Hantar ke repositori"));
-  if(b){const p=naikSahaja?"n_":"b_",f=$(naikSahaja?"#fNaik":"#fBina");for(const k in b.data){const i=f.elements[k];if(i&&k!=="unit"&&k!=="id"&&i.type!=="checkbox")i.value=b.data[k]}f.elements.terhad.checked=b.data.akses==="Terhad";S.unit[p].push(...b.data.unit.filter(x=>x.b))}
+  if(b){const p=naikSahaja?"n_":"b_",f=$(naikSahaja?"#fNaik":"#fBina");for(const k in b.data){const i=f.elements[k];if(i&&k!=="unit"&&k!=="id"&&i.type!=="checkbox")i.value=b.data[k]}f.elements.terhad.checked=b.data.akses==="Terhad";(b.data.strategi||[]).forEach(v=>{const x=[...f.querySelectorAll("[name=strategi]")].find(i=>i.value===v);if(x)x.checked=true});S.unit[p].push(...b.data.unit.filter(x=>x.b))}
   else{
-    try{const d=JSON.parse(ambil("opr_draf")||"{}");for(const k in d){const i=$("#fBina").elements[k];if(i&&typeof d[k]==="string"&&i.type!=="checkbox")i.value=d[k]}if(Array.isArray(d._unit))S.unit.b_.push(...d._unit.slice(0,5))}catch(e){}
+    try{const d=JSON.parse(ambil("opr_draf")||"{}");for(const k in d){const i=$("#fBina").elements[k];if(i&&typeof d[k]==="string"&&i.type!=="checkbox")i.value=d[k]}if(Array.isArray(d._unit))S.unit.b_.push(...d._unit.slice(0,5));(d.strategi||[]).forEach(v=>{const x=[...document.querySelectorAll("#fBina [name=strategi]")].find(i=>i.value===v);if(x)x.checked=true});S.jenis=d._jenis==="plc"?"plc":"opr"}catch(e){}
     for(const p of["b_","n_"])for(const k of["oleh","jawatan","emel"]){const i=$("#"+p+k);i.value=i.value||ambil("opr_"+k)||""}}
-  for(const p of["b_","n_"]){const t=$("#"+p+"tajuk");besar(t);t.addEventListener("input",()=>besar(t));pilihUnit[p].lukis();$("#"+p+"tajuk").addEventListener("change",()=>pilihUnit[p].lukis())}
+  jenis(b?(b.data.dok==="Laporan PLC"&&!naikSahaja?"plc":"opr"):(S.jenis||"opr"));
+  for(const p of["b_","n_"]){const t=$("#"+p+"tajuk");besar(t);t.addEventListener("input",()=>{besar(t);if(!adaPLC(t.value))return;
+    if(p==="b_"){if(S.jenis!=="plc")jenis("plc","auto")}else if($("#n_dok").value!=="Laporan PLC"){$("#n_dok").value="Laporan PLC";toast("Jenis dokumen ditukar kepada Laporan PLC kerana tajuk mengandungi perkataan PLC.")}});pilihUnit[p].lukis();$("#"+p+"tajuk").addEventListener("change",()=>pilihUnit[p].lukis())}
   if(ambil("opr_cara")==="gemini")cara(true);
   paparFoto()}
-const data=f=>{const o={};for(const[k,v]of new FormData(f))if(typeof v==="string")o[k]=v.trim();o.akses=o.terhad?"Terhad":"Semua";delete o.terhad;o.unit=S.unit[f.id==="fBina"?"b_":"n_"];return o};
+const data=f=>{const o={};for(const[k,v]of new FormData(f))if(typeof v==="string")o[k]=v.trim();o.akses=o.terhad?"Terhad":"Semua";delete o.terhad;o.unit=S.unit[f.id==="fBina"?"b_":"n_"];if(f.id==="fBina")o.strategi=[...f.querySelectorAll("[name=strategi]:checked:enabled")].map(x=>x.value);return o};
 let tiket=null;const tiketBaru=()=>Date.now()+"-"+Math.random().toString(36).slice(2);
-function ubah(p){tiket=null;if(p!=="b_")return;if(!S.sunting){const d=data($("#fBina"));delete d.akses;d._unit=d.unit;delete d.unit;simpan("opr_draf",JSON.stringify(d))}lukisNanti()}
+function ubah(p){tiket=null;if(p!=="b_")return;if(!S.sunting){const d=data($("#fBina"));delete d.akses;d._unit=d.unit;delete d.unit;d._jenis=S.jenis;simpan("opr_draf",JSON.stringify(d))}lukisNanti()}
 $("#fBina").addEventListener("input",()=>ubah("b_"));$("#fNaik").addEventListener("input",()=>ubah("n_"));
+
+/* ---------- Jenis laporan: OPR atau PLC ----------
+   Perkataan "PLC" dalam tajuk memaksa format PLC, walaupun guru terlupa memilihnya. */
+const adaPLC=t=>/(^|[^A-Z0-9])PLC([^A-Z0-9]|$)/i.test(t||"");
+const MSG_PLC="Teks terlalu panjang untuk borang PLC. Pendekkan catatan atau senarai ahli.";
+const STRATEGI=["Using Discussion Protocols","Book Clubs","Study Groups","Video Critiques of Teaching Moments","Learning Walks","Peer Coaching / Instructional Coaches","Lesson Study","Teacher Sharing Sessions","Data Analysis","Curriculum Mapping","Common Assessments","Critical Friends Groups","Horizontal and Vertical Teams","New Teacher Induction / Mentoring","Interdisciplinary Units and Projects","Problem Solving Groups","Vision Activity","Guiding Principles","Value Activities","Common Rituals and Strategies"];
+function pilihJenis(){return el("div",{class:"penuh",role:"group","aria-labelledby":"lJenis"},el("label",{id:"lJenis"},"Jenis laporan"),el("div",{class:"cara"},
+  el("button",{type:"button",id:"jOPR","aria-pressed":"true",onclick:()=>jenis("opr","tekan")},"OPR (program / bengkel / ceramah)"),
+  el("button",{type:"button",id:"jPLC","aria-pressed":"false",onclick:()=>jenis("plc","tekan")},"Laporan PLC")),
+  el("p",{class:"nota",id:"nJenis",style:"margin:6px 0 0",role:"status"}))}
+function medanPLC(){return el("fieldset",{class:"j","data-j":"plc",disabled:true},
+  medan("b_","mentor","Nama dan no. KP mentor",{penuh:true,maks:150,contoh:"Nama (no. KP)"}),
+  medan("b_","ketua","Nama dan no. KP ketua kumpulan",{penuh:true,maks:150,contoh:"Nama (no. KP)"}),
+  medan("b_","ahli","Nama dan no. KP ahli kumpulan",{panjang:true,maks:1500,contoh:"Satu nama setiap baris, contohnya:\nNama (no. KP)"}),
+  el("div",{class:"penuh",role:"group","aria-labelledby":"lStr"},el("label",{id:"lStr"},"Strategi PLC ",el("small",{},"(tanda yang berkenaan)")),
+    el("div",{class:"tanda strategi"},...STRATEGI.map(x=>el("label",{},el("input",{type:"checkbox",name:"strategi",value:x}),el("span",{},x))))),
+  medan("b_","catatan","Butiran perbincangan (isu, fokus, data, bahan sumber)",{w:true,panjang:true,maks:1500,contoh:"Satu perkara setiap baris"}),
+  medan("b_","tindakan","Tindakan",{panjang:true,maks:600,contoh:"Contohnya: Ketua Panitia, semua guru Sains"}))}
+function jenis(j,sebab){
+  const t=$("#b_tajuk")?$("#b_tajuk").value:"",n=$("#nJenis");
+  if(j==="opr"&&adaPLC(t)){j="plc";n.textContent="Tajuk mengandungi perkataan PLC, jadi format PLC digunakan. Buang perkataan PLC daripada tajuk jika ini bukan PLC."}
+  else n.textContent=sebab==="auto"?"Format PLC dipilih secara automatik kerana tajuk mengandungi perkataan PLC.":"";
+  S.jenis=j;$("#jOPR").setAttribute("aria-pressed",j==="opr");$("#jPLC").setAttribute("aria-pressed",j==="plc");
+  document.querySelectorAll("#fBina fieldset.j").forEach(f=>f.disabled=f.dataset.j!==j);
+  const s=$("#b_sasaran_k");if(s){s.hidden=j==="plc";$("#b_sasaran").disabled=j==="plc"}
+  const l=$("label[for=b_tajuk]");if(l)l.firstChild.textContent=j==="plc"?"Tajuk / fokus PLC ":"Nama program ";
+  $("#kanvas2").hidden=j!=="plc";$("#kanvas").setAttribute("aria-label",j==="plc"?"Pratonton muka surat 1":"Pratonton OPR");
+  if(sebab)ubah("b_");else lukisNanti()}
+
+/* ---------- Borang PLC, 2 muka surat ----------
+   FORMAT SEMENTARA ikut borang PLC 2026. Gantikan fungsi ini apabila format PLC 2027 diterima. */
+function lukisPLC(kv,sk,m){
+  const W=1240,H=1754,d=data($("#fBina")),c=kv.getContext("2d"),X=70,R=W-70,F="Arial,Helvetica,sans-serif";kv.width=W*sk;kv.height=H*sk;c.setTransform(sk,0,0,sk,0,0);c.textBaseline="alphabetic";
+  c.fillStyle="#fff";c.fillRect(0,0,W,H);c.fillStyle="#111";c.strokeStyle="#111";c.lineWidth=2;
+  c.drawImage(logo.sk,W/2-30,36,60,72);c.font="700 23px "+F;c.textAlign="center";c.fillText("LAPORAN KOMUNITI PEMBELAJARAN PROFESIONAL (PLC)",W/2,136);c.textAlign="left";
+  if(m===2){const y0=220,y1=H-130,n=S.foto.length,kol=n<2?1:2,brs=Math.max(1,Math.ceil(n/kol)),gw=(R-X)/kol,gh=(y1-y0)/brs;
+    c.strokeRect(X,166,R-X,54);c.font="700 23px "+F;c.textAlign="center";c.fillText("LAPORAN BERGAMBAR PELAKSANAAN PLC",W/2,201);c.strokeRect(X,y0,R-X,y1-y0);
+    S.foto.forEach((f,i)=>{const x=X+(i%kol)*gw+14,y=y0+Math.floor(i/kol)*gh+14,w=gw-28,h=gh-28,s=Math.max(w/f.width,h/f.height),sw=w/s,sh=h/s;c.drawImage(f,(f.width-sw)/2,(f.height-sh)/2,sw,sh,x,y,w,h)});
+    for(let k=1;k<kol;k++){c.beginPath();c.moveTo(X+k*gw,y0);c.lineTo(X+k*gw,y1);c.stroke()}for(let k=1;k<brs;k++){c.beginPath();c.moveTo(X,y0+k*gh);c.lineTo(R,y0+k*gh);c.stroke()}
+    if(!n){c.fillStyle="#999";c.font="500 26px "+F;c.fillText("Tambah gambar",W/2,(y0+y1)/2);c.fillStyle="#111"}
+    c.font="400 19px "+F;c.fillText([d.tajuk,d.tarikh?julat(d.tarikh,d.akhir):""].filter(Boolean).join("  |  ").slice(0,120),W/2,H-86);c.textAlign="left";return true}
+  const isi=(f,buat)=>{
+    const L=Math.round(f*1.38),P=10;
+    const alir=(lab,val,x,y,w)=>{c.font="700 "+f+"px "+F;const lw=lab?c.measureText(lab+" ").width:0;if(buat&&lab)c.fillText(lab,x,y+f);c.font="400 "+f+"px "+F;
+      let ln=0,cur="",lim=w-lw,xx=x+lw;const tulis=v=>{if(buat)c.fillText(v,xx,y+f+ln*L)};
+      for(const k of String(val||"").split(/\s+/).filter(Boolean)){const u=cur?cur+" "+k:k;if(c.measureText(u).width>lim&&cur){tulis(cur);ln++;cur=k;lim=w;xx=x}else cur=u}
+      if(cur)tulis(cur);return (ln+1)*L};
+    let y=160;
+    const baris1=(lab,val)=>{const h=alir(lab,val,X+P,y+P,R-X-2*P)+2*P;if(buat)c.strokeRect(X,y,R-X,h);y+=h};
+    const baris2=(a,av,b,bv)=>{const M=X+(R-X)*.5;let s=buat;buat=false;const h=Math.max(alir(a,av,X+P,y+P,M-X-2*P),alir(b,bv,M+P,y+P,R-M-2*P))+2*P;buat=s;
+      if(buat){alir(a,av,X+P,y+P,M-X-2*P);alir(b,bv,M+P,y+P,R-M-2*P);c.strokeRect(X,y,R-X,h);c.beginPath();c.moveTo(M,y);c.lineTo(M,y+h);c.stroke()}y+=h};
+    baris1("1. NAMA INSTITUSI:","SEKOLAH KEBANGSAAN RU RENDANG");
+    baris1("2. TAJUK / FOKUS:",d.tajuk);
+    baris2("3. TARIKH / MASA:",(d.tarikh?julat(d.tarikh,d.akhir):"")+(d.masa?", "+d.masa:""),"4. TEMPAT:",d.tempat);
+    baris2("5. NAMA KUMPULAN:",d.unit.map(x=>x.u).join(", "),"6. NAMA & NO. KP MENTOR:",d.mentor);
+    baris1("7. NAMA & NO. KP KETUA KUMPULAN:",d.ketua);
+    // ahli kumpulan
+    {const y0=y,RM=["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii","xiii","xiv","xv","xvi","xvii","xviii","xix","xx"];let h=alir("8. NAMA & NO. KP AHLI KUMPULAN:","",X+P,y+P,R-X-2*P);
+      (d.ahli||"").split("\n").map(v=>v.trim()).filter(Boolean).slice(0,20).forEach((v,i)=>{h+=alir(RM[i]+".",v,X+P+40,y+P+h,R-X-2*P-40)});h+=2*P;if(buat)c.strokeRect(X,y0,R-X,h);y+=h}
+    // strategi
+    {const y0=y,sf=Math.max(13,f-5),SL=Math.round(sf*1.3),cw=(R-X-2*P)/5;let h=alir("9. STRATEGI PLC:","Pilih dan tandakan ( / ) yang berkenaan.",X+P,y+P,R-X-2*P)+6;
+      for(let rw=0;rw<4;rw++){let mh=0;for(let k=0;k<5;k++){const nm=STRATEGI[k*4+rw];c.font="400 "+sf+"px "+F;const bs=baris(c,nm,cw-40),x=X+P+k*cw,yy=y+P+h;
+          if(buat){c.lineWidth=1.5;c.strokeRect(x,yy+2,20,20);if((d.strategi||[]).includes(nm)){c.lineWidth=2.5;c.beginPath();c.moveTo(x+15,yy+5);c.lineTo(x+5,yy+19);c.stroke()}c.lineWidth=2;bs.forEach((b,i)=>c.fillText(b,x+28,yy+sf+i*SL))}
+          mh=Math.max(mh,bs.length*SL+8,28)}h+=mh}
+      h+=P;if(buat)c.strokeRect(X,y0,R-X,h);y+=h}
+    // butiran perbincangan
+    {const y0=y,M=X+P+(R-X-2*P)*.66;let h=alir("10. BUTIRAN PERBINCANGAN:","",X+P,y+P,R-X-2*P)+6;const ty=y+P+h,hh=L+14;
+      if(buat){c.strokeRect(X+P,ty,R-X-2*P,hh);c.font="700 "+(f-2)+"px "+F;c.textAlign="center";c.fillText("CATATAN (Isu / Fokus / Data / Bahan Sumber)",(X+P+M)/2,ty+hh/2+f/3);c.fillText("TINDAKAN",(M+R-P)/2,ty+hh/2+f/3);c.textAlign="left"}
+      let a=0,b=0;const cy=ty+hh+10;(d.catatan||"").split("\n").map(v=>v.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,"").trim()).filter(Boolean).forEach((v,i)=>{a+=alir((i+1)+".",v,X+P+12,cy+a,M-X-P-24)});
+      (d.tindakan||"").split("\n").map(v=>v.trim()).filter(Boolean).forEach(v=>{b+=alir("",v,M+12,cy+b,R-P-M-24)});const ih=Math.max(a,b,240)+20;
+      if(buat){c.strokeRect(X+P,ty+hh,R-X-2*P,ih);c.beginPath();c.moveTo(M,ty);c.lineTo(M,ty+hh+ih);c.stroke()}h+=hh+ih+P;if(buat)c.strokeRect(X,y0,R-X,h);y+=h}
+    // tandatangan
+    y+=34;alir("Disediakan oleh:","",X,y,500);y+=L+70;if(buat){c.font="400 "+f+"px "+F;c.fillText("..................................................",X,y);c.fillText("("+(d.oleh||"").toUpperCase()+")",X,y+L);if(d.jawatan)c.fillText(d.jawatan.toUpperCase(),X,y+2*L)}
+    y+=3*L;return y<=H-40};
+  for(let f=21;f>=14;f--)if(isi(f,false)){isi(f,true);return true}
+  isi(14,true);return false}
 
 /* ---------- Jam pasir: tunjuk sistem sedang bekerja ----------
    Mesej bertukar setiap 6 saat; kiraan saat muncul selepas 3 saat. Pulangkan fungsi untuk berhenti. */
@@ -351,7 +434,7 @@ function paparFoto(){$("#foto").replaceChildren(...S.foto.map((c,i)=>el("div",{}
    FORMAT SEMENTARA ikut OPR 2026. Apabila format rasmi 2027 diputuskan, hanya fungsi lukis() perlu diubah. */
 let logo,tL;
 async function sedia(){if(!logo)logo={sk:await gambar(LOGO.sk),jata:await gambar(LOGO.jata)};try{await Promise.all([document.fonts.load("40px Anton"),document.fonts.load("500 20px Barlow"),document.fonts.load("700 20px Barlow")])}catch(e){}}
-function lukisNanti(){clearTimeout(tL);tL=setTimeout(async()=>{await sedia();const ok=lukis($("#kanvas"),1);$("#rMuat").textContent=ok?"":"Teks terlalu panjang untuk satu muka surat. Pendekkan sedikit."},200)}
+function lukisNanti(){clearTimeout(tL);tL=setTimeout(async()=>{await sedia();const plc=S.jenis==="plc",ok=plc?lukisPLC($("#kanvas"),1,1):lukis($("#kanvas"),1);if(plc)lukisPLC($("#kanvas2"),1,2);$("#rMuat").textContent=ok?"":plc?MSG_PLC:"Teks terlalu panjang untuk satu muka surat. Pendekkan sedikit."},200)}
 function baris(c,t,w){const o=[];for(const p of t.split("\n")){let b="";for(let k of p.split(/\s+/).filter(Boolean)){while(c.measureText(k).width>w){let n=k.length-1;while(n>1&&c.measureText(k.slice(0,n)).width>w)n--;if(b){o.push(b);b=""}o.push(k.slice(0,n));k=k.slice(n)}const u=b?b+" "+k:k;if(c.measureText(u).width>w){o.push(b);b=k}else b=u}if(b)o.push(b)}return o}
 function lukis(kv,sk){
   const W=1240,H=1754,d=data($("#fBina")),c=kv.getContext("2d");kv.width=W*sk;kv.height=H*sk;c.setTransform(sk,0,0,sk,0,0);c.textBaseline="alphabetic";
@@ -385,13 +468,20 @@ function lukis(kv,sk){
   return muat;
 }
 /* PDF A4 satu muka daripada imej JPEG, tanpa perisian luar */
-async function pdf(c){const j=new Uint8Array(await(await keBlob(c,"image/jpeg",.9)).arrayBuffer()),en=new TextEncoder,b=[],of=[];let n=0;const t=x=>{const u=typeof x==="string"?en.encode(x):x;b.push(u);n+=u.length},ob=(i,x)=>{of[i]=n;t(i+" 0 obj\n"+x)};
-  const isi="q 595.28 0 0 841.89 0 0 cm /G Do Q";t("%PDF-1.4\n");ob(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n");ob(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n");ob(3,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</G 4 0 R>>>>/Contents 5 0 R>>\nendobj\n");
-  ob(4,"<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+j.length+">>\nstream\n");t(j);t("\nendstream\nendobj\n");ob(5,"<</Length "+isi.length+">>\nstream\n"+isi+"\nendstream\nendobj\n");
-  const x=n;t("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(i=>String(of[i]).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");return new Blob(b,{type:"application/pdf"})}
+async function pdf(cs){cs=[].concat(cs);const en=new TextEncoder,b=[],of=[];let n=0;const t=x=>{const u=typeof x==="string"?en.encode(x):x;b.push(u);n+=u.length},ob=(i,x)=>{of[i]=n;t(i+" 0 obj\n"+x)};
+  const N=cs.length,isi="q 595.28 0 0 841.89 0 0 cm /G Do Q";t("%PDF-1.4\n");ob(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n");ob(2,"<</Type/Pages/Kids["+cs.map((c,i)=>(3+i*3)+" 0 R").join(" ")+"]/Count "+N+">>\nendobj\n");
+  for(let i=0;i<N;i++){const c=cs[i],p=3+i*3,j=new Uint8Array(await(await keBlob(c,"image/jpeg",.9)).arrayBuffer());
+    ob(p,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</G "+(p+1)+" 0 R>>>>/Contents "+(p+2)+" 0 R>>\nendobj\n");
+    ob(p+1,"<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+j.length+">>\nstream\n");t(j);t("\nendstream\nendobj\n");
+    ob(p+2,"<</Length "+isi.length+">>\nstream\n"+isi+"\nendstream\nendobj\n")}
+  const M=3+N*3,x=n;t("xref\n0 "+M+"\n0000000000 65535 f \n"+Array.from({length:M-1},(_,k)=>String(of[k+1]).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<</Size "+M+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");return new Blob(b,{type:"application/pdf"})}
 async function janaBina(){
   const d=data($("#fBina"));if(!d.unit.length)throw new Error("Tanda sekurang-kurangnya satu unit.");if(!S.foto.length)throw new Error("Tambah sekurang-kurangnya satu gambar.");
-  await sedia();const c=document.createElement("canvas");if(!lukis(c,1.5))throw new Error("Teks terlalu panjang untuk satu muka surat. Pendekkan sedikit.");
+  await sedia();
+  if(S.jenis==="plc"){const c1=document.createElement("canvas"),c2=document.createElement("canvas");if(!lukisPLC(c1,1.5,1))throw new Error(MSG_PLC);lukisPLC(c2,1.5,2);
+    const blob=await pdf([c1,c2]),k=document.createElement("canvas");lukisPLC(k,1,1);const pra=await keBlob(k,"image/jpeg",.85);
+    delete d.nota;d.dok="Laporan PLC";d.ringkasan=[d.catatan,d.tindakan&&"Tindakan: "+d.tindakan].filter(Boolean).join("\n");return{d,blob,pra}}
+  const c=document.createElement("canvas");if(!lukis(c,1.5))throw new Error("Teks terlalu panjang untuk satu muka surat. Pendekkan sedikit.");
   const blob=await pdf(c),k=document.createElement("canvas");lukis(k,1);const pra=await keBlob(k,"image/jpeg",.85);
   delete d.nota;d.dok="OPR";d.ringkasan=[d.objektif,d.kekuatan&&"Kekuatan: "+d.kekuatan,d.kelemahan&&"Kelemahan: "+d.kelemahan,d.cadangan&&"Cadangan: "+d.cadangan].filter(Boolean).join("\n");
   return{d,blob,pra}}
