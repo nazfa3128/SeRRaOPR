@@ -148,7 +148,7 @@ fieldset.j[disabled]{display:none}
 <main>
 <section id="v-masuk" class="masuk">
   <h2>Masuk</h2><p class="nota">Masukkan kod akses guru.</p>
-  <form id="fMasuk"><label for="kod">Kod akses</label><input id="kod" autocomplete="off" autocapitalize="characters" required>
+  <form id="fMasuk"><label for="kod">Kod akses</label><input id="kod" autocomplete="off" autocapitalize="characters" aria-describedby="hKod" required><p class="nota" id="hKod" style="margin:8px 0 0">Hint: Kod sekolah. Nombor sahaja.</p>
   <button class="btn" id="bMasuk">Masuk</button><p class="ralat" id="rMasuk" role="alert"></p></form>
 </section>
 
